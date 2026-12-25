@@ -35,7 +35,7 @@ Everything the lab produces is already in this repository:
 
 ### 2. In your browser with GitHub Codespaces (no Docker on your computer)
 
-1. Press the **Open in GitHub Codespaces** button above, then **Create codespace**.
+1. Press the **Open in GitHub Codespaces** button above, then **Create new codespace**.
 2. Wait 2 to 4 minutes. The lab starts by itself.
 3. Open the **Ports** tab at the bottom. Click the globe next to port **8080** (operator screen) and port **8081** (intruder laptop).
 
