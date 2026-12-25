@@ -1,0 +1,108 @@
+# OT lab as code: a water tank PLC, an operator screen, an intruder laptop, and two sensors.
+#
+#   docker compose up -d       start the lab (first time takes a few minutes to download)
+#   open http://localhost:8080 the operator screen (HMI) with the tank and the alerts
+#   open http://localhost:8081 the intruder laptop, one button per attack scenario
+#   docker compose down -v     stop and delete everything
+#
+# The lab network is 10.77.0.0/24 (PLC .10, HMI .20, intruder .66). If that range is
+# already used on your computer or VPN, change it here and in sensors/ (see docs/FAQ.md).
+
+name: ot-lab
+
+services:
+  plc:
+    build: ./lab
+    image: ot-lab/lab:local
+    command: ["python", "-m", "otlab.plc"]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0   # lets the PLC use port 502 without root
+    networks:
+      control:
+        ipv4_address: 10.77.0.10
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 502), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # The two sensors share the PLC's network interface, so they see every packet the PLC
+  # sends and receives, like a SPAN (mirror) port on the PLC's switch port.
+  suricata:
+    image: jasonish/suricata:7.0.17
+    command: ["-c", "/config/suricata.yaml", "-i", "eth0"]
+    network_mode: "service:plc"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    volumes:
+      - ./sensors/suricata:/config:ro
+      - suricata-logs:/var/log/suricata
+    depends_on:
+      plc:
+        condition: service_healthy
+    restart: unless-stopped
+
+  zeek:
+    image: zeek/zeek:7.0.11
+    command: ["zeek", "-C", "-i", "eth0", "local", "/config/ot-lab.zeek"]
+    working_dir: /logs
+    network_mode: "service:plc"
+    cap_add: [NET_ADMIN, NET_RAW]
+    volumes:
+      - ./sensors/zeek:/config:ro
+      - zeek-logs:/logs
+    depends_on:
+      plc:
+        condition: service_healthy
+    restart: unless-stopped
+
+  hmi:
+    image: ot-lab/lab:local
+    command: ["python", "-m", "otlab.hmi", "--target", "10.77.0.10", "--logs", "/logs"]
+    networks:
+      control:
+        ipv4_address: 10.77.0.20
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - suricata-logs:/logs/suricata:ro
+      - zeek-logs:/logs/zeek:ro
+    depends_on:
+      plc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # A laptop that nobody approved, plugged into the control network.
+  intruder:
+    image: ot-lab/lab:local
+    command: ["python", "-m", "otlab.intruder", "serve", "--target", "10.77.0.10"]
+    networks:
+      control:
+        ipv4_address: 10.77.0.66
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      plc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+networks:
+  control:
+    ipam:
+      config:
+        - subnet: 10.77.0.0/24
+          gateway: 10.77.0.1
+
+volumes:
+  suricata-logs:
+  zeek-logs:

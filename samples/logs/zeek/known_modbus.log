@@ -1,0 +1,3 @@
+{"ts":1798188941.477854,"host":"10.77.0.20","device_type":"Known::MODBUS_MASTER"}
+{"ts":1798188941.477854,"host":"10.77.0.10","device_type":"Known::MODBUS_SLAVE"}
+{"ts":1798188977.531157,"host":"10.77.0.66","device_type":"Known::MODBUS_MASTER"}

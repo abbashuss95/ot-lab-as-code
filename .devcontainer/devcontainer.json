@@ -1,0 +1,17 @@
+{
+  "name": "ot-lab-as-code",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "forwardPorts": [8080, 8081],
+  "portsAttributes": {
+    "8080": { "label": "Operator screen (HMI)", "onAutoForward": "openBrowser" },
+    "8081": { "label": "Intruder laptop", "onAutoForward": "notify" }
+  },
+  "postStartCommand": "docker compose up -d --build",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

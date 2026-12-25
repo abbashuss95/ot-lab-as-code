@@ -1,0 +1,6 @@
+alert modbus !$MODBUS_MASTERS any -> $PLC 502 (msg:"OT-LAB Modbus client that is not an approved master"; flow:to_server,established; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; sid:9000001; rev:1;)
+alert tcp any any -> $PLC any (msg:"OT-LAB Port scan against the PLC"; flags:S,12; threshold:type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000101; rev:1;)
+alert modbus any any -> $PLC 502 (msg:"OT-LAB Modbus Read Device Identification"; flow:to_server,established; modbus:function 43; classtype:attempted-recon; sid:9000102; rev:1;)
+alert modbus !$MODBUS_MASTERS any -> $PLC 502 (msg:"OT-LAB Modbus write to a holding register from an unapproved host"; flow:to_server,established; modbus:access write holding; classtype:attempted-admin; sid:9000201; rev:1;)
+alert modbus !$MODBUS_MASTERS any -> $PLC 502 (msg:"OT-LAB Modbus write to a coil from an unapproved host"; flow:to_server,established; modbus:access write coils; classtype:attempted-admin; sid:9000202; rev:1;)
+alert modbus any any -> $PLC 502 (msg:"OT-LAB Modbus Force Listen Only Mode command"; flow:to_server,established; modbus:function 8, subfunction 4; classtype:attempted-dos; sid:9000301; rev:1;)

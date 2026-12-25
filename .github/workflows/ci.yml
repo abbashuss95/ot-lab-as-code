@@ -1,0 +1,82 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install pytest ruff openpyxl
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (PLC, Modbus, scenarios, report)
+        run: pytest -q
+      - name: Scenario pages and example report are up to date
+        run: |
+          python scripts/build_docs.py
+          git diff --exit-code -- scenarios examples ':!examples/*.xlsx'
+
+  replay:
+    name: Sensors catch every scenario in the recorded capture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Suricata reads samples/ot-lab.pcap
+        run: |
+          mkdir -p replay/suricata replay/zeek && chmod 777 replay/*
+          docker run --rm -v "$PWD/sensors/suricata:/config:ro" -v "$PWD/samples:/samples:ro" -v "$PWD/replay/suricata:/out" \
+            jasonish/suricata:7.0.17 -c /config/suricata.yaml -r /samples/ot-lab.pcap -k none -l /out
+      - name: Zeek reads samples/ot-lab.pcap
+        run: |
+          docker run --rm -w /out -v "$PWD/sensors/zeek:/config:ro" -v "$PWD/samples:/samples:ro" -v "$PWD/replay/zeek:/out" \
+            zeek/zeek:7.0.11 zeek -C -r /samples/ot-lab.pcap local /config/ot-lab.zeek
+      - name: Check every scenario was detected by both sensors
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "lab")
+          from otlab.alerts import load_folder
+          from otlab.report import analyse
+          result = analyse(load_folder("replay"))
+          for r in result["rows"]:
+              print(r["scenario"]["number"], r["scenario"]["title"], "->", r["verdict"])
+          sys.exit(0 if all(r["suricata"] and r["zeek"] for r in result["rows"]) else 1)
+          PY
+
+  lab:
+    name: Full lab with docker compose (live attacks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the lab
+        run: docker compose up -d --build --wait
+      - name: Run every scenario and check both sensors caught it
+        run: docker compose exec -T hmi python -m otlab.selftest
+      - name: Save the report
+        if: always()
+        run: |
+          mkdir -p lab-report
+          docker compose exec -T hmi python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/report').read().decode())" > lab-report/lab-report.html || true
+          docker compose logs > lab-report/compose.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-report
+          path: lab-report/
+      - name: Stop the lab
+        if: always()
+        run: docker compose down -v

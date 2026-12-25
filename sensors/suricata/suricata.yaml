@@ -1,0 +1,74 @@
+%YAML 1.1
+---
+# Suricata settings for the OT lab. Everything not listed here uses Suricata's defaults.
+# Suricata watches the PLC's own network interface, like a SPAN port on the PLC's switch port.
+
+vars:
+  address-groups:
+    PLC: "[10.77.0.10]"
+    # The only device allowed to talk Modbus to the PLC. Add your engineering workstation here.
+    MODBUS_MASTERS: "[10.77.0.20]"
+    HOME_NET: "[10.77.0.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+  port-groups:
+    MODBUS_PORTS: "502"
+
+default-log-dir: /var/log/suricata
+
+stats:
+  enabled: yes
+  interval: 10
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      filemode: 644
+      types:
+        - alert:
+            metadata: yes
+        - stats:
+            totals: yes
+            threads: no
+            deltas: no
+  # A rolling recording of the lab traffic, so you can open it in Wireshark or pcap2inventory.
+  - pcap-log:
+      enabled: yes
+      filename: lab.pcap
+      limit: 50mb
+      max-files: 2
+      compression: none
+      mode: normal
+      use-stream-depth: no
+      honor-pass-rules: no
+
+logging:
+  default-log-level: notice
+  outputs:
+    - console:
+        enabled: yes
+
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+app-layer:
+  protocols:
+    modbus:
+      enabled: yes
+      detection-ports:
+        dp: 502
+      stream-depth: 0
+
+stream:
+  checksum-validation: no
+
+default-rule-path: /config
+rule-files:
+  - ot-lab.rules
+
+classification-file: /etc/suricata/classification.config
+reference-config-file: /etc/suricata/reference.config
