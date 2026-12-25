@@ -132,6 +132,17 @@ a{color:#0b5cad}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tw table{min-width:720px}
 @media (max-width:600px){main{padding:14px}}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+body{background:#fff}
+main{max-width:none;padding:0}
+.tw{overflow:visible}
+.tw table{min-width:0}
+td code{overflow-wrap:anywhere;word-break:break-all}
+th{white-space:nowrap}
+tr,.card{break-inside:avoid}
+h2{break-after:avoid}
+}
 .note{font-size:13px;color:#59636e}
 """
 

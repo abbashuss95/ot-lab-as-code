@@ -34,3 +34,16 @@ def test_only_lab_notices_count_as_alerts():
 
     assert from_zeek_notice({"ts": 1.0, "note": "CaptureLoss::Too_Little_Traffic", "msg": "Only observed 0 TCP ACKs"}) is None
     assert from_zeek_notice({"ts": 1.0, "note": "OTLab::Listen_Only_Command", "msg": "x"})["detection"] == "zeek:OTLab::Listen_Only_Command"
+
+
+def test_excel_prints_landscape_on_one_page_width():
+    data = report.build_xlsx(report.analyse(load_folder(SAMPLES)))
+    ws = openpyxl.load_workbook(io.BytesIO(data))["Coverage"]
+    assert ws.page_setup.orientation == "landscape"
+    assert ws.page_setup.fitToWidth == 1 and ws.sheet_properties.pageSetUpPr.fitToPage
+    assert ws.page_margins.left >= 0.5 and ws.print_title_rows in ("1:1", "$1:$1")
+
+
+def test_report_has_print_styles():
+    html = report.build_html(report.analyse([]), "now", "test")
+    assert "@page{size:A4 landscape;margin:12mm}" in html and ".tw{overflow:visible}" in html

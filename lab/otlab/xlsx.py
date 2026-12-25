@@ -40,10 +40,17 @@ def _sheet(rows: list[list], widths: list[int]) -> str:
     last = f"{_col(max(len(rows[0]), 1) - 1)}{len(rows)}" if rows else "A1"
     return (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
         '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
         f"<cols>{cols}</cols><sheetData>{''.join(body)}</sheetData>"
-        f'<autoFilter ref="A1:{last}"/></worksheet>'
+        f'<autoFilter ref="A1:{last}"/>'
+        # Printing: landscape, every column on one page width, with margins, header row on every page.
+        '<printOptions gridLines="1"/>'
+        '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
+        '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+        "</worksheet>"
     )
 
 
@@ -94,6 +101,11 @@ def workbook(sheets: list[tuple[str, list[int], list[list]]]) -> bytes:
             + "<definedNames>"
             + "".join(
                 f'<definedName name="_xlnm._FilterDatabase" localSheetId="{i}" hidden="1">\'{escape(t[:31])}\'!$A$1:${_col(len(rows[0]) - 1)}${len(rows)}</definedName>'
+                for i, (t, _, rows) in enumerate(sheets)
+                if rows
+            )
+            + "".join(
+                f"<definedName name=\"_xlnm.Print_Titles\" localSheetId=\"{i}\">'{escape(t[:31])}'!$1:$1</definedName>"
                 for i, (t, _, rows) in enumerate(sheets)
                 if rows
             )

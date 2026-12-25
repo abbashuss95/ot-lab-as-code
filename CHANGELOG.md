@@ -9,3 +9,5 @@ First version.
 - Four attack scenarios with pages in English and Arabic, ATT&CK for ICS v20 IDs and OTCC controls.
 - Report as HTML and Excel, recorded sample capture and logs, self-test, GitHub Actions with a full live lab run.
 - GitHub Codespaces setup.
+
+- Print the report from the browser and it fits on A4 landscape with margins; the Excel file prints landscape on one page width with the header row repeated. CI prints the example report to PDF and checks it.

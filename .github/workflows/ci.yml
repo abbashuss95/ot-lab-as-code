@@ -56,6 +56,25 @@ jobs:
           sys.exit(0 if all(r["suricata"] and r["zeek"] for r in result["rows"]) else 1)
           PY
 
+  print:
+    name: Printed report keeps margins and nothing is cut off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print examples/lab-report.html to PDF with headless Chrome
+        run: |
+          mkdir -p printed && chmod 777 printed
+          docker run --rm -v "$PWD/examples:/ex:ro" -v "$PWD/printed:/out" zenika/alpine-chrome:124 \
+            --no-sandbox --no-pdf-header-footer --print-to-pdf=/out/lab-report.pdf file:///ex/lab-report.html
+      - run: pip install pdfplumber
+      - name: Check margins and that every heading and scenario is printed whole
+        run: python scripts/check_print.py printed/lab-report.pdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: printed-report
+          path: printed/
+
   lab:
     name: Full lab with docker compose (live attacks)
     runs-on: ubuntu-latest
