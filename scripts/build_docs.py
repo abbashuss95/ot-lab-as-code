@@ -103,7 +103,7 @@ def index() -> str:
     for s in SCENARIOS:
         caught = " + ".join(sorted({d.split(":")[0].capitalize() for d in s["detections"]}))
         lines.append(
-            f"| {s['number']} | [{s['title']}]({s['number']}-{s['id']}.md) | {s['title_ar']} | {', '.join(s['attack'])} | {caught} |"
+            f"| {s['number']} | [{s['title']}]({s['number']}-{s['id']}.md) | <div dir=\"rtl\">{s['title_ar']}</div> | {', '.join(s['attack'])} | {caught} |"
         )
     lines += ["", "Run them from the intruder laptop page, http://localhost:8081, one button each.", ""]
     return "\n".join(lines)

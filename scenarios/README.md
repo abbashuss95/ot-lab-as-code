@@ -6,9 +6,9 @@
 
 | # | Scenario | بالعربي | ATT&CK for ICS | Caught by |
 |---|---|---|---|---|
-| 1 | [Find the PLC and ask what it is](1-recon.md) | يدوّر على الـ PLC ويسأله وش هو | T0846, T0888, T0861 | Suricata + Zeek |
-| 2 | [Raise the pump start level above the top of the tank](2-setpoint.md) | يرفع مستوى تشغيل المضخة فوق أعلى الخزان | T1692.001, T0836, T0879 | Suricata + Zeek |
-| 3 | [Switch the pump to manual and turn it off](3-pump-stop.md) | يحوّل المضخة إلى يدوي ويطفيها | T1692.001, T0831, T0879 | Suricata + Zeek |
-| 4 | [Make the PLC go silent](4-listen-only.md) | يخلّي الـ PLC يسكت | T1692.001, T0814, T0815 | Suricata + Zeek |
+| 1 | [Find the PLC and ask what it is](1-recon.md) | <div dir="rtl">يدوّر على الـ PLC ويسأله وش هو</div> | T0846, T0888, T0861 | Suricata + Zeek |
+| 2 | [Raise the pump start level above the top of the tank](2-setpoint.md) | <div dir="rtl">يرفع مستوى تشغيل المضخة فوق أعلى الخزان</div> | T1692.001, T0836, T0879 | Suricata + Zeek |
+| 3 | [Switch the pump to manual and turn it off](3-pump-stop.md) | <div dir="rtl">يحوّل المضخة إلى يدوي ويطفيها</div> | T1692.001, T0831, T0879 | Suricata + Zeek |
+| 4 | [Make the PLC go silent](4-listen-only.md) | <div dir="rtl">يخلّي الـ PLC يسكت</div> | T1692.001, T0814, T0815 | Suricata + Zeek |
 
 Run them from the intruder laptop page, http://localhost:8081, one button each.

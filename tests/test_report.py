@@ -27,3 +27,10 @@ def test_empty_run_says_so():
     result = report.analyse([])
     assert all(r["verdict"].startswith("No alert seen") for r in result["rows"])
     assert "No alerts yet" in report.build_html(result, "now", "test")
+
+
+def test_only_lab_notices_count_as_alerts():
+    from otlab.alerts import from_zeek_notice
+
+    assert from_zeek_notice({"ts": 1.0, "note": "CaptureLoss::Too_Little_Traffic", "msg": "Only observed 0 TCP ACKs"}) is None
+    assert from_zeek_notice({"ts": 1.0, "note": "OTLab::Listen_Only_Command", "msg": "x"})["detection"] == "zeek:OTLab::Listen_Only_Command"

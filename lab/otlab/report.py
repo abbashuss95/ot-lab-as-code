@@ -184,7 +184,7 @@ def build_html(result: dict, generated: str, source: str) -> str:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OT lab report</title><style>{CSS}</style></head><body><main>
+<title>OT lab report</title><link rel="icon" href="data:,"><style>{CSS}</style></head><body><main>
 <h1>OT lab report: what the sensors caught</h1>
 <p class="sub">Generated {e(generated)} from {e(source)}. {len(result["alerts"])} alerts in total.</p>
 <p class="ar">تقرير المختبر: لكل سيناريو هجوم، هل كشفه Suricata وZeek، ووش ضوابط OTCC اللي كانت بتمنعه أو تكشفه.</p>

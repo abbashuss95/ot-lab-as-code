@@ -40,7 +40,8 @@ def from_suricata(record: dict) -> dict | None:
 
 def from_zeek_notice(record: dict) -> dict | None:
     note = record.get("note")
-    if not note:
+    # Only the lab's own notices. Zeek's built-in ones (such as capture loss) are not attacks.
+    if not note or not note.startswith("OTLab::"):
         return None
     event = {
         "time": float(record["ts"]),
