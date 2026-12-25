@@ -77,6 +77,12 @@ flowchart LR
 |---|---|
 | ![Intruder laptop page with one button per scenario](docs/images/intruder.png) | ![Operator screen with a red banner: no answer from the PLC](docs/images/hmi-silent.png) |
 
+Both pages switch to Arabic with one button, and work on a phone:
+
+| بالعربي | On a phone |
+|---|---|
+| ![Operator screen in Arabic](docs/images/hmi-ar.png) | <img src="docs/images/hmi-mobile.png" alt="Operator screen on a phone" width="260"> |
+
 ## The four attack scenarios
 
 | # | Scenario | What the attacker does | ATT&CK for ICS | Caught by |
@@ -91,24 +97,20 @@ Every scenario page explains what happened in plain words (English and Arabic), 
 ## What is inside
 
 ```mermaid
-flowchart TB
-    subgraph net["Control network 10.77.0.0/24 (inside Docker)"]
-        HMI["Operator screen (HMI)<br/>10.77.0.20<br/>the only approved Modbus master"]
+flowchart LR
+    YOU(["You, in the browser"])
+    subgraph net["Lab network 10.77.0.0/24, inside Docker"]
+        HMI["Operator screen (HMI)<br/>10.77.0.20<br/>approved Modbus master"]
         INT["Intruder laptop<br/>10.77.0.66<br/>not approved"]
-        subgraph plcbox["PLC 10.77.0.10"]
-            PLC["Water tank controller<br/>Modbus TCP port 502"]
-            SUR["Suricata<br/>rules: sensors/suricata"]
-            ZEEK["Zeek<br/>script: sensors/zeek"]
-        end
+        PLC["PLC: water tank controller<br/>10.77.0.10, Modbus TCP 502"]
+        SENS["Suricata and Zeek<br/>see every packet of the PLC,<br/>like a SPAN port"]
     end
+    YOU --> HMI
+    YOU --> INT
     HMI -- "reads every second,<br/>Restore writes" --> PLC
     INT -- "attack scenarios" --> PLC
-    PLC -. "every packet, like a<br/>SPAN port on the PLC's<br/>switch port" .-> SUR
-    PLC -.-> ZEEK
-    SUR -- "eve.json" --> HMI
-    ZEEK -- "notice.log" --> HMI
-    YOU(["You, in the browser"]) --> HMI
-    YOU --> INT
+    PLC -. "copy of the traffic" .-> SENS
+    SENS -- "alerts" --> HMI
 ```
 
 | Part | What it is | Where |

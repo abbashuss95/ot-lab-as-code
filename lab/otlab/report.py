@@ -129,6 +129,9 @@ th{background:#eef2f6}
 .ar{direction:rtl;text-align:right;color:#3b434b}
 code{font-size:12.5px;background:#eef2f6;padding:1px 4px;border-radius:4px}
 a{color:#0b5cad}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{min-width:720px}
+@media (max-width:600px){main{padding:14px}}
 .note{font-size:13px;color:#59636e}
 """
 
@@ -188,14 +191,14 @@ def build_html(result: dict, generated: str, source: str) -> str:
 <div class="cards">{"".join(cards)}</div>
 {baseline}
 <h2>Scenarios, detections and controls</h2>
-<table><tr><th>#</th><th>What happened</th><th>ATT&amp;CK for ICS</th><th>Detections (count)</th><th>OTCC: would prevent</th><th>OTCC: would detect or recover</th></tr>
-{"".join(rows)}</table>
+<div class="tw"><table><tr><th>#</th><th>What happened</th><th>ATT&amp;CK for ICS</th><th>Detections (count)</th><th>OTCC: would prevent</th><th>OTCC: would detect or recover</th></tr>
+{"".join(rows)}</table></div>
 <p class="note">OTCC titles are short paraphrases from the otcc-mapping project, not the official text. Read the NCA document before relying on a control.
 ATT&amp;CK IDs follow ATT&amp;CK for ICS v20.</p>
 <h2>For GRC: the finding in plain words</h2>
-<table><tr><th>#</th><th>Finding</th><th class="ar">بالعربي</th></tr>{grc}</table>
+<div class="tw"><table><tr><th>#</th><th>Finding</th><th class="ar">بالعربي</th></tr>{grc}</table></div>
 <h2>All alerts</h2>
-<table><tr><th>Time</th><th>Sensor</th><th>Rule</th><th>Message</th><th>Source</th><th>Destination</th><th>Scenario</th></tr>{alerts}</table>
+<div class="tw"><table><tr><th>Time</th><th>Sensor</th><th>Rule</th><th>Message</th><th>Source</th><th>Destination</th><th>Scenario</th></tr>{alerts}</table></div>
 </main></body></html>
 """
 
