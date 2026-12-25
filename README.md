@@ -202,4 +202,6 @@ PLC, HMI, Modbus, coil, register, master, SPAN, IDS, zone, conduit: short defini
 
 ## License
 
-MIT, see [LICENSE](LICENSE). ATT&CK is a registered trademark of The MITRE Corporation. OTCC is published by the National Cybersecurity Authority of Saudi Arabia; this project is not affiliated with either.
+MIT, see [LICENSE](LICENSE).
+
+ATT&CK technique IDs and names: © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. ATT&CK is a registered trademark of The MITRE Corporation. OTCC is published by the National Cybersecurity Authority of Saudi Arabia; the control titles here are short paraphrases, not the official text. This project is not affiliated with MITRE or NCA.
